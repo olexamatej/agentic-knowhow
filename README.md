@@ -21,3 +21,6 @@ herdr, rex
 MCP
 multiagent, ako na to
 
+metacentrum, ako pouzivat modely
+ako pridat chatgpt do nejakych harnessov
+
