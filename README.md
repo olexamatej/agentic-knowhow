@@ -1,26 +1,24 @@
-# agentic-knowhow
+# Agentic Know-how
 
+A hands-on workshop on coding agents.
 
-co je model, reasoning, atd, rozdiely medzi webstranka vs agent
+## Presentation
 
-rozdiel medzi thinking
-benchmarky modelov - ako sa na to pozerat, co pouzivat
-problemy s claude
+```bash
+./presentation/start.sh
+```
 
+Quartz builds the slides and opens them in your browser. [Requirements and controls](presentation/README.md)
 
-co je to harness, ako funguje
-ukazat harnessy - vysvetlit AGENTS.md best practice
-skills
-opencode, pi, hermes, agy, codex
-https://agentsync.krejzac.cz/
+## Harnesses
 
-veci ako t3code, GUI
-integracie
+[Codex](docs/harnesses/codex.md) · [OpenCode](docs/harnesses/opencode.md) · [Pi](docs/harnesses/pi.md) · [Hermes](docs/harnesses/hermes.md) · [Antigravity CLI](docs/harnesses/agy.md) · [Claude Code](docs/harnesses/claude-code.md)
 
-herdr, rex
-MCP
-multiagent, ako na to
+## Guides
 
-metacentrum, ako pouzivat modely
-ako pridat chatgpt do nejakych harnessov
-
+- [Models, reasoning, and benchmarks](docs/models.md)
+- [Harnesses, AGENTS.md, and AgentSync](docs/agents.md)
+- [ChatGPT, API keys, and MetaCentrum](docs/providers.md)
+- [MCP, T3 Code, Herdr, Rex, and multi-agent workflows](docs/workflows.md)
+- [Matt Pocock’s skills](docs/skills.md)
+- [Presentation notes](NOTES.md)
