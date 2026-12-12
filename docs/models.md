@@ -19,7 +19,8 @@ Try a fast setting for a rename or a familiar codebase. For an elusive bug or a 
 | Source | When to use it |
 | --- | --- |
 | [SWE-bench](https://www.swebench.com/) | Fixing real issues in existing repositories. Record the benchmark variant, such as Verified. |
-| [Terminal-Bench 2.0](https://hub.harborframework.com/datasets/terminal-bench/terminal-bench-2/latest?leaderboard=2-0&tab=leaderboard) | Tasks that involve shell and tool use. Read the harness name alongside the score. |
+| [Terminal-Bench](https://www.tbench.ai/) | Tasks that involve shell and tool use. Read the benchmark version, harness, and effort alongside the score. |
+| [Code Arena React](https://arena.ai/leaderboard/code/webdev/react) | Human preferences on generated React apps. Compare models within the same category. |
 | [Artificial Analysis](https://artificialanalysis.ai/methodology) | Comparing quality, speed, and cost. Check the methodology and provider. |
 
 Match the benchmark version, attempts, available tools, time budget, and reasoning settings. For a team evaluation, add representative tasks with known outcomes and record test results, elapsed time, human interventions, and cost or usage. [Demo comparison](../demo/README.md#compare)

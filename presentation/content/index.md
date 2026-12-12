@@ -113,6 +113,53 @@ Hermes can run tasks on your PC when configured with a local backend, or use a b
 
 Several harnesses can run on the same machine and read local folders. Their starting workflows are the useful distinction. Actual access depends on the environment, permissions, and tools you enable.
 
+## Terminal-Bench 4.1
+
+![Selected Terminal-Bench 4.1 results. Claude Opus 5.5 resolved 65.8%, GPT-6.2 Sol 61.5%, and Kimi K3.1 Pro 59.7%.](assets/benchmark-terminal-bench-4-1.webp)
+
+Selected runs as of December 8, 2026. [Terminal-Bench leaderboard](https://www.tbench.ai/?efforts=all&version=4.1)
+
+### Speaker notes
+
+The score is the share of terminal tasks resolved. Read the model, harness, and effort together. For example, Kimi ran in Claude Code for this result. The lines show the leaderboard’s reported uncertainty.
+
+## Code Arena · React
+
+![Selected Code Arena React ratings. Claude Opus 5.5 scored 1,870, GPT-6.2 Sol 1,762, and Kimi K3.1 Pro 1,695.](assets/benchmark-code-arena-react.webp)
+
+Selected ratings from December 4, 2026. [Code Arena React leaderboard](https://arena.ai/leaderboard/code/webdev/react)
+
+### Speaker notes
+
+People compare two generated React apps and vote for the one they prefer. Functionality, usability, and design can all affect those votes. [Code Arena methodology](https://arena.ai/blog/code-arena)
+
+## How I pick a model
+
+1. Use benchmarks to make a shortlist.
+2. Try the same real task with each model in the same harness.
+3. Go with the one whose questions, diffs, and follow-ups feel right.
+
+The final choice is mostly taste. The vibe matters when you work with it every day.
+
+### Speaker notes
+
+For example, try an ambiguous feature request or a bug in your own project. Compare how each model asks for context, scopes its edits, and verifies the result. Those are preferences I care about when I pick a model.
+
+## Reasoning effort
+
+Higher effort gives the same model more room to think.
+
+| GPT-6.2 Sol | When I’d try it |
+| --- | --- |
+| `low` | Rename a label and update its test. |
+| `medium` | Add a CSV option using an existing pattern. |
+| `high` | Trace why export and report filters disagree. |
+| `xhigh` or `max` | Diagnose a stubborn bug with several plausible causes. |
+
+### Speaker notes
+
+Higher effort can take longer and use more tokens. Keep the task, model, and harness the same when comparing levels. [OpenAI’s effort settings](https://developers.openai.com/api/docs/guides/deployment-checklist#set-up-reasoningeffort)
+
 ## AGENTS.md
 
 Give the agent short project context, rules, and links to deeper docs.
@@ -147,9 +194,36 @@ Recommend an answer and wait for a reply.
 
 The description says when the skill applies. The body describes the process. Skills can also link to reference files. A direct request such as “Use the grilling skill to review this plan” gives the harness an explicit starting point. [Agent Skills specification](https://agentskills.io/specification)
 
-## Plugins
+## When a skill is worth it
 
-A plugin packages capabilities for a harness. This Claude Code example bundles a review subagent.
+Save a skill when you keep giving the agent the same process, such as challenging a feature brief before coding.
+
+> Use Matt Pocock’s `grilling` skill on my CSV export plan. Start by asking what the export should include.
+
+The agent might ask whether the CSV should include all matching rows or just the current page, recommend an answer, and wait for your decision.
+
+### Speaker notes
+
+Pocock's skill groups questions whose prerequisites are settled, recommends answers, and waits before opening the next round. The same process applies to the next ambiguous feature. [Upstream `grilling` skill](https://github.com/mattpocock/skills/tree/9169c92c5e536f285f006f878095963b4afc675e/skills/productivity/grilling)
+
+## What plugins can add
+
+A plugin bundles capabilities you can install and share.
+
+- **Skills** give the agent a repeatable workflow.
+- **Subagents** take on a role such as reviewing a diff.
+- **MCP servers** expose tools such as looking up a GitHub issue.
+- **Hooks** run on events such as a file edit.
+
+**Feature Dev** includes subagents for exploring, designing, and reviewing changes.
+
+### Speaker notes
+
+Feature Dev shows how one bundle can supply several related specialists. The GitHub plugin is an example of a tool integration. [Feature Dev plugin](https://claude.com/plugins/feature-dev) · [Claude Code plugin components](https://code.claude.com/docs/en/plugins/components)
+
+## Example plugin with a subagent
+
+This sample Claude Code plugin bundles a review subagent.
 
 ```text
 review-kit/
@@ -199,6 +273,38 @@ A plan makes open decisions, dependencies, and verification visible before the a
 
 The plan states where to reuse existing behavior, orders the work, and defines what counts as success. If the requirements are ambiguous, settle whether the CSV includes all matching results or only the visible page before editing.
 
+## Plan with one model, build with another
+
+1. **Plan with GPT-6.2 Astra (high).** Agree on export scope and permissions. Save the plan in `PLAN.md`.
+2. **Build with GPT-6.2 Sol (medium).** Give it the plan and repo. Ask it to implement and run the checks.
+3. **Review the diff** against the plan.
+
+### Speaker notes
+
+Use the more capable model to settle decisions. A clear plan makes implementation easier to hand off. Try “Read PLAN.md, implement the export, run the listed checks, and flag anything that needs a new decision.” [OpenAI model comparison](https://developers.openai.com/api/docs/models#flagship-models)
+
+## When subagents help
+
+A subagent handles one assigned task in its own context and reports back.
+
+- **Independent work** can run in parallel, such as reviewing a diff and checking its docs.
+- **Focused review** gives a specialist the diff, the plan, and a clear checklist.
+- **Large investigations** can return a short summary to the main conversation.
+
+### Speaker notes
+
+Keep small, sequential tasks in one session. Extra agents use their own tokens and the parent has to brief them and check their results. [When to use subagents in Claude Code](https://code.claude.com/docs/en/sub-agents#choose-between-subagents-and-main-conversation)
+
+## Asking for parallel subagents
+
+> Use two read-only subagents in parallel. Have one check the CSV diff against the plan and the other check how the user guide explains export filters. Ask both for findings with file and line references. Wait for both, then summarize.
+
+Give each subagent a clear task, its inputs, and the output you want.
+
+### Speaker notes
+
+This plain-language prompt works in harnesses that support delegation. Each agent can start with the supplied artifacts. The parent combines their findings. For concurrent edits, use separate Git worktrees. [Git worktrees](https://git-scm.com/docs/git-worktree)
+
 ## What a subagent definition looks like
 
 `review-kit/agents/diff-reviewer.md`
@@ -217,7 +323,7 @@ Report findings with file and line references.
 
 This is the agent file from the plugin example. The parent supplies the diff and plan, and the reviewer can read and search the relevant files. Its own instructions and allowed tools match the narrower review task. [Claude Code subagent configuration](https://code.claude.com/docs/en/sub-agents)
 
-## Calling a subagent
+## Calling a named subagent
 
 **Example prompt in Claude Code**
 
@@ -228,19 +334,6 @@ The parent agent delegates the task. The reviewer works in its own context and r
 ### Speaker notes
 
 The example assumes the review plugin is enabled. The mention selects the reviewer for one task. The brief identifies the input, what to look for, and the expected output. The parent can use those findings to request a fix or complete the review. [Explicit subagent invocation](https://code.claude.com/docs/en/sub-agents#invoke-subagents-explicitly)
-
-## Subagents in parallel
-
-| Subagent | Read-only assignment |
-| --- | --- |
-| Code reviewer | Check the CSV diff against the plan. |
-| Documentation reviewer | Check whether the user guide explains export filters. |
-
-The parent agent combines both reports. For concurrent edits, use separate Git worktrees.
-
-### Speaker notes
-
-These reviews can run independently. When work depends on another agent's result, run it in sequence. An orchestrator such as T3 Code can track separate sessions. Herdr and Rex can keep multiple terminal sessions visible. [Git worktrees](https://git-scm.com/docs/git-worktree)
 
 ## T3 Code
 
@@ -321,16 +414,25 @@ Pi supports manual `/compact` and automatic compaction. Preserve key decisions, 
 
 ## Connecting more sources
 
-| Source | What it adds |
-| --- | --- |
-| MCP | Tools or resources from another process or service |
-| Obsidian | Markdown notes in an accessible vault folder |
-| Overleaf | LaTeX source from a local checkout or export |
-| Zed | An editor interface for an agent, including external agents through ACP |
+- **MCP** connects tools from other apps and services.
+- **Obsidian** gives the harness a folder of Markdown notes.
+- **Overleaf** gives it LaTeX files through a local checkout or export.
+- **Zed** puts an agent next to your editor.
 
 ### Speaker notes
 
 MCP is a connection protocol. Obsidian and Overleaf can also supply ordinary files the harness reads directly. Zed is where you can show the agent alongside the editor. [MCP introduction](https://modelcontextprotocol.io/docs/getting-started/intro) · [Obsidian storage](https://help.obsidian.md/Files+and+folders/How+Obsidian+stores+data) · [Overleaf Git](https://docs.overleaf.com/integrations-and-add-ons/git-integration-and-github-synchronization/git-integration) · [Zed external agents](https://zed.dev/docs/ai/external-agents)
+
+## A knowledge graph for project notes
+
+![Example graph with the CSV export plan linked to notes on filter behavior, access rules, UI flow, and the release checklist](assets/project-notes-graph.webp)
+
+- Use Obsidian’s local graph to see the notes linked to a plan.
+- Ask the agent to read the plan and follow its links for context.
+
+### Speaker notes
+
+Each node is a Markdown note and each line represents a link. The example uses a small set of explicit links. Show the local graph for one note and ask the harness what decisions the linked notes contain. [Obsidian Graph view](https://obsidian.md/help/plugins/graph)
 
 ## Cucklinux experience — Omarchy
 
