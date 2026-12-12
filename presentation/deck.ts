@@ -10,6 +10,7 @@ interface Slide {
   heading: Element
   content: RootContent[]
   notes: RootContent[]
+  level?: string
 }
 
 function splitSlides(nodes: RootContent[]) {
@@ -22,8 +23,15 @@ function splitSlides(nodes: RootContent[]) {
       slide = { heading: node, content: [], notes: [] }
       slides.push(slide)
       inNotes = false
-    } else if (node.type === "element" && node.tagName === "h3" && toHtml(node) === "<h3>Speaker notes</h3>") {
-      inNotes = true
+    } else if (slide && node.type === "element" && node.tagName === "h3") {
+      const title = node.children[0]
+      if (title?.type === "text" && title.value.startsWith("Level · ")) {
+        slide.level = title.value.slice("Level · ".length)
+      } else if (toHtml(node) === "<h3>Speaker notes</h3>") {
+        inNotes = true
+      } else {
+        (inNotes ? slide.notes : slide.content).push(node)
+      }
     } else if (slide) {
       if (inNotes) slide.notes.push(node)
       else slide.content.push(node)
@@ -31,6 +39,11 @@ function splitSlides(nodes: RootContent[]) {
   }
 
   return slides
+}
+
+async function imageUri(directory: string, source: string) {
+  const bytes = await readFile(join(directory, source))
+  return `data:image/webp;base64,${bytes.toString("base64")}`
 }
 
 async function inlineImages(tree: Root, directory: string) {
@@ -46,7 +59,7 @@ async function inlineImages(tree: Root, directory: string) {
 
     let data = assets.get(source)
     if (!data) {
-      data = readFile(join(directory, source)).then(bytes => `data:image/webp;base64,${bytes.toString("base64")}`)
+      data = imageUri(directory, source)
       assets.set(source, data)
     }
     updates.push(data.then(uri => { element.properties.src = uri }))
@@ -65,25 +78,22 @@ export const SlideDeck: QuartzEmitterPlugin = () => ({
     const slides = splitSlides(source[0].children)
     if (!slides.length) throw new Error("Start each slide with a Markdown heading.")
 
-    const [css, script] = await Promise.all([
+    const [css, script, poses] = await Promise.all([
       readFile("deck.css", "utf8"),
       readFile("deck.js", "utf8"),
+      Promise.all(["chat", "code", "phone"].map(name => imageUri(ctx.argv.directory, `assets/verca-${name}.webp`))),
     ])
     const html = slides.map((slide, index) => {
       const number = index + 1
       const variant = index === 0 ? " cover" : index === slides.length - 1 ? " finale" : ""
       slide.heading.properties = { ...slide.heading.properties, id: `heading-${number}` }
-      const slope = index === 0
-        ? '<div class="slope" aria-hidden="true">' +
-          Array.from({ length: 8 }, (_, step) => `<span style="--step:${step}"></span>`).join("") + '</div>'
-        : ""
+      if (slide.level) slide.heading.properties.dataLevel = slide.level
 
       return `<section class="slide${variant}" id="slide-${number}" aria-labelledby="heading-${number}">
         <div class="slide-content">
           ${toHtml(slide.heading)}
           ${toHtml(slide.content)}
         </div>
-        ${slope}
         <aside class="speaker-notes" id="notes-${number}" hidden aria-label="Speaker notes">
           ${toHtml(slide.notes)}
         </aside>
@@ -106,7 +116,22 @@ export const SlideDeck: QuartzEmitterPlugin = () => ({
       <button type="button" id="fullscreen" title="Toggle fullscreen (F)">Fullscreen <kbd>F</kbd></button>
     </div>
   </header>
-  <main class="deck">${html}</main>
+  <main class="deck">
+    ${html}
+    <nav class="descent" hidden aria-label="Vibe coding levels">
+      <div class="level-label" aria-live="polite"><small></small><strong></strong></div>
+      <div class="track">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path id="route" />
+          <use href="#route" class="ribbon" />
+          <use href="#route" class="shine" />
+        </svg>
+        <div class="rider" aria-hidden="true">
+          ${poses.map(uri => `<img alt="" src="${uri}" hidden>`).join("")}
+        </div>
+      </div>
+    </nav>
+  </main>
   <footer class="navigation" aria-label="Slide navigation" hidden>
     <div class="progress" role="progressbar" aria-label="Deck progress" aria-valuemin="1" aria-valuemax="${slides.length}" aria-valuenow="1"><span></span></div>
     <output id="position" aria-live="polite"></output>

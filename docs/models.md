@@ -25,10 +25,18 @@ Try a fast setting for a rename or a familiar codebase. For an elusive bug or a 
 
 Match the benchmark version, attempts, available tools, time budget, and reasoning settings. For a team evaluation, add representative tasks with known outcomes and record test results, elapsed time, human interventions, and cost or usage. [Demo comparison](../demo/README.md#compare)
 
+## Prompt caching and compaction
+
+Verča asks for three related changes in sequence. She fixes pagination, checks filters and tests a restricted account. Keeping the same session, model and tools can help the provider reuse the unchanged beginning of each request while the cache entry is available. If the prefix changes or the entry expires, that reuse can disappear.
+
+For example, assume 80,000 cached tokens cost 10% of the ordinary input rate and 500 new tokens cost the full rate. This call uses 80,500 input tokens and costs the equivalent of 8,500 ordinary input tokens before output and any cache writes. Rates vary. Check the actual cache read count, such as `usage.input_tokens_details.cached_tokens` in the OpenAI Responses API. [OpenAI prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching) · [Anthropic cache pricing](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
+
+Compaction reads older messages and generates a summary. That step can be expensive on a long thread, and the changed history may reduce cache hits on the next call. Use it when you need room for more work on the same task. Start fresh for unrelated work. [Claude Code costs](https://code.claude.com/docs/en/costs) · [Pi compaction](https://docs.pi.dev/latest/compaction)
+
 ## Troubleshooting Claude
 
 1. For repeated errors, check service status. For rejected requests, identify the account, provider, and limit involved. [Claude status](https://status.claude.com/) · [Anthropic API rate limits](https://platform.claude.com/docs/en/api/rate-limits)
-2. If the agent stops following project instructions, check `/memory`, the current directory, and instruction imports. Compact a long session or start a fresh one with the task, current diff, and test status. [Claude Code memory](https://code.claude.com/docs/en/memory)
+2. If the agent misses a repo rule, run `/context all` and check **Memory files**. Open the instructions with `/memory` and check the current directory and imports. In this workshop, [CLAUDE.md](../CLAUDE.md) imports [AGENTS.md](../AGENTS.md). Ask Claude to quote the test command before letting it edit. For a long session, compact it or start fresh with the task, current diff, and test status. [Claude Code memory](https://code.claude.com/docs/en/memory)
 3. Reproduce suspected quality changes with a small task and the same model, effort, and tools. Save the CLI version, exact prompt, and test results. Try a fresh session to see whether it reproduces there.
 
 Anthropic's April 2026 report identified several causes of a Claude Code quality regression, including a change to default effort and a bug affecting reasoning when resuming sessions. Record the client version and whether the session was new or resumed. [Anthropic postmortem](https://www.anthropic.com/research/april-23-postmortem)

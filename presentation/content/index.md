@@ -1,50 +1,55 @@
 # The Slippery Slope of Vibe Coding
 
-Browser chat, project context, and what coding agents add.
+Verča just wants a CSV.
+
+![Verča slides from browser chat to coding agents and finally checks their progress on her phone](assets/verca-slope.webp)
 
 ### Speaker notes
 
-The starting point is an ordinary browser chat. Each step adds a capability, from reading a file to making a change or delegating work.
+Follow Verča as she adds CSV export to a reporting app. She starts with a browser tab and ends up directing a team of agents from a tram.
 
-## Limits of browser ChatGPT
+## Verča opens ChatGPT in her browser
+
+### Level · Browser chat
 
 ![ChatGPT in a browser with a conversation and a message composer](assets/chatgpt.webp)
 
-- Plain chat starts with your messages and attachments.
-- Local files, Git changes, and terminal output need to be shared or connected.
-- You apply and verify suggested changes in your own workspace.
+She pastes the suggested fix into her editor. The CSV still has 20 of 35 rows.
 
 ### Speaker notes
 
-A plain chat can explain code and propose changes. You supply details such as which files are related, what is already modified, and what error you got. ChatGPT Projects can add shared files and instructions. Here the baseline is a browser chat without a connected repository or a local agent. [File uploads](https://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt) · [ChatGPT Projects](https://help.openai.com/en/articles/10169521-projects-in-chatgpt) · [Screenshot from OpenAI](https://chatgpt.com/overview/)
+The first CSV only includes the visible page. Verča copies the failing test back into chat. A plain chat can explain code and propose changes. You supply details such as which files are related, what is already modified, and what error you got. ChatGPT Projects can add shared files and instructions. Here the baseline is a browser chat without a connected repository or a local agent. [File uploads](https://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt) · [ChatGPT Projects](https://help.openai.com/en/articles/10169521-projects-in-chatgpt) · [Screenshot from OpenAI](https://chatgpt.com/overview/)
 
-## Why use a harness?
+## Model, provider, harness
 
-- It gives the agent direct access to a folder, subject to permissions.
-- In a repository, that means source files, project instructions, and the current diff.
-- The same setup works for organizing notes, comparing documents, or summarizing logs.
-
-### Speaker notes
-
-Open a repo, a notes vault, or a folder of plain-text documents. The harness lets the agent find and read the files it needs through tools. It sends the relevant context to the model as the task progresses. [How Pi works](https://docs.pi.dev/latest/how-pi-works)
-
-## How a harness runs a tool
-
-1. The model requests a tool call and supplies arguments, such as a file path.
-2. The harness invokes the tool if permissions allow it.
-3. The harness returns the result so the model can decide what to do next.
+| Component | Role |
+| --- | --- |
+| Model | Proposes an answer or a tool call |
+| Provider | Hosts the model and meters usage |
+| Harness | Supplies context and runs permitted tools |
 
 ### Speaker notes
 
-A file read returns contents. A search returns matches. Returning the result closes the loop. The model can answer from what it learned or request another action. Which actions are available depends on which tools the harness exposes. [How Pi works](https://docs.pi.dev/latest/how-pi-works)
+For a local terminal tool, Python must be available where the harness runs the command. The model generates text or tool calls from the input it receives. Changing the provider won’t install Python in your checkout. [How Pi works](https://docs.pi.dev/latest/how-pi-works)
+
+## Verča opens a harness
+
+### Level · Local agent
+
+The agent writes a test for all 35 rows, runs it in her checkout and fixes the export.
+
+> ![An orange tabby sniffing the camera lens](assets/cat-nose.webp)
+> *pic: unrelated*
+
+### Speaker notes
+
+Her report has 35 matching rows, with 20 on the first page. The agent can test that all 35 reach the CSV without asking her to paste the output. The model proposes each action. The harness executes it when permissions allow and returns the output. A failed test gives the model evidence for the next edit. The same tools can read a notes vault or a folder of logs. [How Pi works](https://docs.pi.dev/latest/how-pi-works)
 
 ## Codex
 
 ![OpenAI Codex running a coding session in a terminal](assets/codex.webp)
 
-- OpenAI's coding agent for working in a repository.
-- Reads and changes files, runs checks, and reports what changed.
-- Available in the terminal, editor, desktop app, and cloud.
+OpenAI’s coding agent in the terminal.
 
 ### Speaker notes
 
@@ -54,21 +59,17 @@ The screenshot is the Codex terminal interface. The workflow begins with a codin
 
 ![Claude Code welcome screen running in a terminal](assets/claude-code.webp)
 
-- Anthropic's coding agent, shown here in the terminal.
-- Project instructions, skills, hooks, and custom subagents shape how it works.
-- A team can package a reviewer or a workflow as a plugin.
+Anthropic’s coding agent with skills, hooks and subagents.
 
 ### Speaker notes
 
-Codex and Claude Code both work on repositories and can inspect, edit, and verify a change. The later plugin and subagent slides use Claude Code's extension format as a concrete example. [Claude Code overview](https://code.claude.com/docs/en/overview) · [Screenshot from Anthropic](https://claude.com/product/claude-code)
+The terminal session can inspect, edit and test a change. Later we’ll set a model and read-only tools for a Claude Code subagent. [Claude Code overview](https://code.claude.com/docs/en/overview) · [Screenshot from Anthropic](https://claude.com/product/claude-code)
 
 ## OpenCode
 
 ![OpenCode terminal interface with a prompt and selected provider and model](assets/opencode.webp)
 
-- Open-source coding agent with a choice of model providers.
-- One interface for switching between different models.
-- Project settings can define tools, permissions, and integrations.
+Switch providers and models in one terminal.
 
 ### Speaker notes
 
@@ -78,9 +79,7 @@ Point out the selected model in the terminal. OpenCode exposes a provider catalo
 
 ![Pi terminal with a conversation, tool results, prompt, and context usage footer](assets/pi.webp)
 
-- Minimal terminal harness with a small core.
-- Pick a model provider and add the skills or extensions you need.
-- The transcript and footer make tool calls and context usage visible.
+A small core you can extend with skills and packages.
 
 ### Speaker notes
 
@@ -90,258 +89,314 @@ Pi leaves more of the workflow to your setup. A small core can be extended with 
 
 ![Hermes Desktop interface with conversation history, tools, and a chat session](assets/hermes.webp)
 
-- General-purpose assistant for tasks across files, apps, and projects.
-- A local backend can work across folders its process can access.
-- Memory, scheduled tasks, and messaging integrations support ongoing work.
+An assistant for ongoing tasks across files and apps.
 
 ### Speaker notes
 
 Hermes can run tasks on your PC when configured with a local backend, or use a backend such as Docker or SSH. The process permissions, enabled tools, and connected accounts determine what it can access. That can include several folders and apps. Its design emphasizes ongoing assistance, which is why it looks different from a minimal Pi session. [Hermes capabilities and backends](https://hermesagent.com/docs) · [Screenshot from Nous Research](https://hermesagent.com/)
 
-## What each tool gives you
+## Google Antigravity CLI
 
-| Tool | Starting point |
-| --- | --- |
-| ChatGPT GUI | A conversation with files you share |
-| Codex | OpenAI's agent working on a code change |
-| Claude Code | Anthropic's coding agent with project workflows |
-| OpenCode | A coding agent with multiple provider options |
-| Pi | A minimal terminal harness you can extend |
-| Hermes Agent | An ongoing assistant across folders and apps |
+Run `agy` in the repo root. Project skills become slash commands.
+
+```text
+/skills
+/grilling Review the CSV export plan.
+```
 
 ### Speaker notes
 
-Several harnesses can run on the same machine and read local folders. Their starting workflows are the useful distinction. Actual access depends on the environment, permissions, and tools you enable.
+Show how `/grilling` maps to `.agents/skills/grilling/SKILL.md`. This skill helps settle design decisions before implementation. [CLI setup](https://antigravity.google/docs/getting-started/?tab=cli) · [Antigravity skills](https://antigravity.google/docs/skills/)
+
+## Using a ChatGPT account
+
+### Level · Model choice
+
+| Client | Sign in |
+| --- | --- |
+| Codex CLI | `codex login` → ChatGPT |
+| OpenCode v2 | `/connect` → OpenAI → ChatGPT |
+
+OpenAI API keys use separate billing.
+
+### Speaker notes
+
+Complete sign-in off the projector. The account and workspace determine access. An OpenAI API key uses separate API billing. In OpenCode use `/models` after connecting. Show the selected account and model. The guide in `docs/providers.md` also covers Pi and Hermes. [Codex authentication](https://learn.chatgpt.com/docs/auth?surface=cli) · [OpenCode providers](https://opencode.ai/docs/providers/#chatgpt)
+
+## MetaCentrum · e-INFRA CZ
+
+![CERIT-SC service monitor showing available models, queue lengths and uptime](assets/e-infra-status.webp)
+
+[llm.ai.e-infra.cz/status/](https://llm.ai.e-infra.cz/status/)
+
+### Speaker notes
+
+With an eligible account, create a personal key in [Chat AI](https://chat.ai.e-infra.cz) off the projector. Check the queue and uptime, then use GET /v1/models for the IDs your account can access. The screenshot is a snapshot from December 12, 2026. [CERIT-SC API](https://docs.cerit.io/en/docs/ai-as-a-service/ai-api) · [Status page](https://llm.ai.e-infra.cz/status/)
+
+## My OpenCode config
+
+OpenCode v1 · `~/.config/opencode/opencode.json`
+
+```json
+{
+  "provider": {
+    "einfra": {
+      "npm": "@ai-sdk/openai-compatible",
+      "options": { "baseURL": "https://llm.ai.e-infra.cz/v1" },
+      "models": { "glm-5.3": { "id": "glm-5.3", "name": "GLM 5.3" } }
+    }
+  }
+}
+```
+
+### Speaker notes
+
+This excerpt shows one model. I removed the credential. The full five-model examples for Pi and OpenCode v1 are in `docs/examples/`. OpenCode v2 uses a different schema. Use the v2 example in `docs/providers.md` for this repository. [OpenCode migration](https://opencode.ai/docs/migrate-v1/) · [CERIT-SC integrations](https://docs.cerit.io/en/docs/ai-as-a-service/llm-integration)
 
 ## Terminal-Bench 4.1
 
-![Selected Terminal-Bench 4.1 results. Claude Opus 5.5 resolved 65.8%, GPT-6.2 Sol 61.5%, and Kimi K3.1 Pro 59.7%.](assets/benchmark-terminal-bench-4-1.webp)
+![Terminal-Bench 4.1 ranks Copilot Fusion at 71.2%, GPT-6.3 Astra at 68.2%, and Opus 5.5 and Fable 5.2 at 65.8%](assets/benchmark-terminal-bench-4-1.webp)
 
-Selected runs as of December 8, 2026. [Terminal-Bench leaderboard](https://www.tbench.ai/?efforts=all&version=4.1)
+[December 12, 2026 · All effort levels](https://www.tbench.ai/?efforts=all&version=4.1)
 
 ### Speaker notes
 
-The score is the share of terminal tasks resolved. Read the model, harness, and effort together. For example, Kimi ran in Claude Code for this result. The lines show the leaderboard’s reported uncertainty.
+The score is the share of tasks resolved. Read the model, effort, agent and uncertainty together. Opus 5.5 and Fable 5.2 both reached 65.8% in Claude Code, with different reported token counts and costs. The costs shown are totals for those benchmark runs. [Live leaderboard](https://www.tbench.ai/?efforts=all&version=4.1)
 
 ## Code Arena · React
 
 ![Selected Code Arena React ratings. Claude Opus 5.5 scored 1,870, GPT-6.2 Sol 1,762, and Kimi K3.1 Pro 1,695.](assets/benchmark-code-arena-react.webp)
 
-Selected ratings from December 4, 2026. [Code Arena React leaderboard](https://arena.ai/leaderboard/code/webdev/react)
+[December 4, 2026 · Human preference votes](https://arena.ai/leaderboard/code/webdev/react)
 
 ### Speaker notes
 
 People compare two generated React apps and vote for the one they prefer. Functionality, usability, and design can all affect those votes. [Code Arena methodology](https://arena.ai/blog/code-arena)
 
-## How I pick a model
+## Verča tries a second model
 
-1. Use benchmarks to make a shortlist.
-2. Try the same real task with each model in the same harness.
-3. Go with the one whose questions, diffs, and follow-ups feel right.
-
-The final choice is mostly taste. The vibe matters when you work with it every day.
+1. Start both runs at the same commit.
+2. Give each model the same two-page export task.
+3. Compare the tests, diff and time spent correcting it.
 
 ### Speaker notes
 
-For example, try an ambiguous feature request or a bug in your own project. Compare how each model asks for context, scopes its edits, and verifies the result. Those are preferences I care about when I pick a model.
+Use benchmarks for the shortlist. Both runs should export 35 rows while respecting filters and access checks. Compare how each model asks for context, scopes its edits, and verifies the result. Those are preferences I care about when I pick a model.
 
 ## Reasoning effort
 
-Higher effort gives the same model more room to think.
-
-| GPT-6.2 Sol | When I’d try it |
+| Effort | Example |
 | --- | --- |
-| `low` | Rename a label and update its test. |
-| `medium` | Add a CSV option using an existing pattern. |
-| `high` | Trace why export and report filters disagree. |
-| `xhigh` or `max` | Diagnose a stubborn bug with several plausible causes. |
+| Low | Rename a label and update its test |
+| Medium | Add a CSV option to a report |
+| High | Trace a mismatch between export and report filters |
+
+More effort can take more time and tokens.
 
 ### Speaker notes
 
-Higher effort can take longer and use more tokens. Keep the task, model, and harness the same when comparing levels. [OpenAI’s effort settings](https://developers.openai.com/api/docs/guides/deployment-checklist#set-up-reasoningeffort)
+Effort controls the reasoning requested. “Thinking” can refer to a mode or a displayed summary. Settings vary by model. On models that offer xhigh or max, reserve those for stubborn problems. Compare runs with the same prompt and tools. [OpenAI reasoning](https://developers.openai.com/api/docs/guides/reasoning) · [Claude thinking summaries](https://platform.claude.com/docs/en/build-with-claude/extended-thinking)
 
-## AGENTS.md
+## Personal and project rules
 
-Give the agent short project context, rules, and links to deeper docs.
+### Level · Rules & skills
+
+| Scope | Where to put it |
+| --- | --- |
+| Personal · Codex | `~/.codex/AGENTS.md` |
+| Personal · Claude Code | `~/.claude/CLAUDE.md` |
+| Project | `AGENTS.md` in the repo root |
+| One task | The prompt or `PLAN.md` |
+
+### Speaker notes
+
+Keep language and response preferences in your personal file. Put the team’s test command in the repository. This workshop’s `CLAUDE.md` imports `@AGENTS.md` so both clients share the same rules. [Codex instruction discovery](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [Claude Code memory](https://code.claude.com/docs/en/memory)
+
+## Keep AGENTS.md short
+
+Codex loads project instructions before it starts work.
+
+**Example** · A 5,000-token guide in a 100,000-token window takes up **5%** before the agent reads your code.
+
+Cached input can cost less. It still takes up space.
+
+### Speaker notes
+
+A long export guide would follow Verča into an unrelated task like renaming a button. Its tokens can count again on subsequent calls that carry the instructions forward. The example uses illustrative token counts. Codex caps combined project instructions at 32 KiB by default, measured in bytes. [Codex instruction discovery](https://learn.chatgpt.com/docs/agent-configuration/agents-md#how-codex-discovers-guidance) · [Prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching)
+
+## What belongs in AGENTS.md
+
+Keep rules that apply across tasks and are easy to miss.
 
 ```markdown
-# Project instructions
+# Workshop repo
 
-- This repo is a coding-agent workshop.
-- Live demo changes belong in demo/.
-- Do not use real customer data.
-- For details, read [Agent guide](docs/agents.md).
+- Keep live exercises in demo/. Use fictional data.
+- Use only the Python standard library.
+- After behavior changes, run this from the repo root.
+  python3 -m unittest discover -s demo -v
 ```
 
 ### Speaker notes
 
-Put the durable instructions near the top. In a complex project, link architecture notes or a runbook and say when to read each one. Include explicit prohibitions such as “Do not edit generated files.” Use permissions or a sandbox to enforce access boundaries. Codex caps combined project instructions at 32 KiB by default, configurable via `project_doc_max_bytes`. [AGENTS.md format](https://agents.md/) · [Codex instruction discovery](https://learn.chatgpt.com/docs/agent-configuration/agents-md#how-codex-discovers-guidance)
+Show the workshop’s actual AGENTS.md. Point to the project boundary, data rule, dependency constraint and exact verification command. Leave personal preferences in the user’s settings and one-off requirements in the task prompt. [AGENTS.md format](https://agents.md/)
+
+## AGENTS.md and on-demand guides
+
+Put the condition and path in `AGENTS.md`. Keep the full procedure in the guide.
+
+```markdown
+- When editing slides, read presentation/README.md first.
+- When adding a model provider, follow docs/providers.md.
+```
+
+A slide edit needs the presentation guide. The provider guide stays out of context.
+
+### Speaker notes
+
+These are real paths in this workshop. The plain-text reference tells the agent when to open a file. It does not automatically import its contents. For directory-specific rules, Codex also checks nested AGENTS.md files along the path from the project root to the working directory. [Codex project instructions](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
+
+## AgentSync
+
+![AgentSync preview of one instruction template rendered for a selected computer and harness](assets/agentsync.webp)
+
+[Sync personal instructions and skills across machines](https://agentsync.krejzac.cz/)
+
+### Speaker notes
+
+Point out the paths under each harness and the machine selector on the right. One template can adapt to a computer’s operating system or editor. [AgentSync screenshot](https://agentsync.krejzac.cz/) · [Source and setup](https://github.com/Padi142/agentsync)
 
 ## Skills
 
-A skill gives the model a reusable procedure. Here is a shortened version of `grilling/SKILL.md`.
+A skill saves a process you would otherwise explain every time.
+
+| Skill | Repeated task |
+| --- | --- |
+| `grilling` | Settle design decisions before coding |
+| `tdd` | Reproduce a bug with a failing test |
+| `project-review` | Apply a rubric to each submission |
+
+### Speaker notes
+
+The first two are included in this repository. The next slide shows a custom example for a class that starts every project from the same template. The skill description helps the harness decide when to load the instructions. [Skill specification](https://agentskills.io/specification)
+
+## A project review skill
+
+`.agents/skills/project-review/SKILL.md`
 
 ```markdown
 ---
-name: grilling
-description: Challenge a plan before implementation.
+name: project-review
+description: Review a submission against the starter project.
 ---
-Ask about the unresolved decisions.
-Recommend an answer and wait for a reply.
+Compare with the supplied starter commit.
+Skip unchanged template code. Check student edits and tests.
+For each finding, give file:line, impact and a failing example.
 ```
 
 ### Speaker notes
 
-The description says when the skill applies. The body describes the process. Skills can also link to reference files. A direct request such as “Use the grilling skill to review this plan” gives the harness an explicit starting point. [Agent Skills specification](https://agentskills.io/specification)
+This is an example skill. Give it a trusted starter revision and the grading rubric. A student can change a file supplied by the template, so compare the changes before deciding what to ignore. The output format makes reviews easier to compare. [Agent Skills specification](https://agentskills.io/specification)
 
-## When a skill is worth it
+## Plugins
 
-Save a skill when you keep giving the agent the same process, such as challenging a feature brief before coding.
+Verča shares her review skill, a reviewer subagent and an issue tracker connection in one plugin.
 
-> Use Matt Pocock’s `grilling` skill on my CSV export plan. Start by asking what the export should include.
-
-The agent might ask whether the CSV should include all matching rows or just the current page, recommend an answer, and wait for your decision.
-
-### Speaker notes
-
-Pocock's skill groups questions whose prerequisites are settled, recommends answers, and waits before opening the next round. The same process applies to the next ambiguous feature. [Upstream `grilling` skill](https://github.com/mattpocock/skills/tree/9169c92c5e536f285f006f878095963b4afc675e/skills/productivity/grilling)
-
-## What plugins can add
-
-A plugin bundles capabilities you can install and share.
-
-- **Skills** give the agent a repeatable workflow.
-- **Subagents** take on a role such as reviewing a diff.
-- **MCP servers** expose tools such as looking up a GitHub issue.
-- **Hooks** run on events such as a file edit.
-
-**Feature Dev** includes subagents for exploring, designing, and reviewing changes.
+> ![A tuxedo cat sitting upright in an armchair](assets/cat-chair.webp)
+> *pic: unrelated*
 
 ### Speaker notes
 
-Feature Dev shows how one bundle can supply several related specialists. The GitHub plugin is an example of a tool integration. [Feature Dev plugin](https://claude.com/plugins/feature-dev) · [Claude Code plugin components](https://code.claude.com/docs/en/plugins/components)
+A skill explains how to review. A subagent can do the review in a separate context. An MCP server can fetch the issue. A plugin lets a team distribute these pieces together. [Claude Code plugin components](https://code.claude.com/docs/en/plugins/components)
 
-## Example plugin with a subagent
+## Workspaces, trust and access
 
-This sample Claude Code plugin bundles a review subagent.
+### Level · Worktrees
 
-```text
-review-kit/
-├── .claude-plugin/plugin.json
-└── agents/diff-reviewer.md
-```
-
-The enabled plugin exposes `review-kit:diff-reviewer`.
-
-### Speaker notes
-
-The manifest names the plugin `review-kit`. The agent file defines the reviewer's instructions and can limit its tools. This is an example of a plugin layout. Other plugins can package skills or connect tools through MCP. [Claude Code plugin components](https://code.claude.com/docs/en/plugins/components)
-
-## Workspaces, trust, and access
-
-| Setting | What it controls |
+| Setting | Controls |
 | --- | --- |
-| Workspace | Which folder or checkout the agent starts in |
-| Project trust | Which project settings or extensions can load |
-| Permissions | Which actions the harness allows or asks you to approve |
-| Sandbox | Which files and network destinations the process can reach |
+| Workspace | Starting folder or checkout |
+| Project trust | Which project settings can load |
+| Permissions | Which actions need approval |
+| Sandbox | Files and network the process can reach |
 
 ### Speaker notes
 
 The workspace gives the agent a starting point. The sandbox enforces access limits. A container can isolate the process by mounting only the relevant checkout and limiting network access. The exact controls depend on the harness. [Pi project trust](https://docs.pi.dev/latest/security) · [Docker bind mounts](https://docs.docker.com/engine/storage/bind-mounts/)
 
-## When to ask for a plan
+## Give the agent a worktree
 
-| Shape of the change | Starting point |
-| --- | --- |
-| Clear, local change with an obvious check | Make the change and verify it |
-| Unclear requirements or multiple affected components | Inspect the code and agree on a plan first |
+![Terminal creating a separate Git worktree for demo/export, listing both folders and checking the new branch](assets/worktree.webp)
+
+Verča gives the agent `../export` and keeps working in her original checkout.
+
+### Speaker notes
+
+Create a separate checkout with `git worktree add -b demo/export ../export HEAD`. Open the new folder in the harness. It starts at the current commit without your uncommitted edits. Both worktrees share Git history. Restrict write permissions separately if the original folder must be off limits. Screenshot from a local workshop clone. [Git worktree](https://git-scm.com/docs/git-worktree)
+
+## When to plan
+
+**One clear fix** · Edit it and run the relevant test.
+
+**CSV export** · Agree on rows, filters and permissions before changing the query and UI.
 
 ### Speaker notes
 
 A plan makes open decisions, dependencies, and verification visible before the agent touches files. A rename in one file can start with an edit. CSV export crosses the UI, data, and access rules, so it benefits from a plan. The `grilling` skill can surface the decisions the plan depends on.
 
-## What a plan looks like
+## A plan in Markdown
 
-**Example task** · Add CSV export to a reporting app.
+![PLAN.md open in Vim showing the scope and four tasks for CSV export](assets/plan.webp)
 
-1. Reuse the report's active filters and permission checks.
-2. Add the export endpoint, then connect it to the report page.
-3. Verify that exported rows match the filtered report and respect access rules.
+Verča saves the scope and checks in `PLAN.md` so another agent can pick them up.
 
 ### Speaker notes
 
-The plan states where to reuse existing behavior, orders the work, and defines what counts as success. If the requirements are ambiguous, settle whether the CSV includes all matching results or only the visible page before editing.
+This example lives in `docs/examples/PLAN.md`. The scope covers every matching page and keeps access checks in place. The checklist names the work and the test cases. Share the file with the implementing agent. Screenshot from a local Vim session.
 
-## Plan with one model, build with another
+## Verča delegates the lookup
 
-1. **Plan with GPT-6.2 Astra (high).** Agree on export scope and permissions. Save the plan in `PLAN.md`.
-2. **Build with GPT-6.2 Sol (medium).** Give it the plan and repo. Ask it to implement and run the checks.
-3. **Review the diff** against the plan.
+### Level · Subagents
 
-### Speaker notes
-
-Use the more capable model to settle decisions. A clear plan makes implementation easier to hand off. Try “Read PLAN.md, implement the export, run the listed checks, and flag anything that needs a new decision.” [OpenAI model comparison](https://developers.openai.com/api/docs/models#flagship-models)
-
-## When subagents help
-
-A subagent handles one assigned task in its own context and reports back.
-
-- **Independent work** can run in parallel, such as reviewing a diff and checking its docs.
-- **Focused review** gives a specialist the diff, the plan, and a clear checklist.
-- **Large investigations** can return a short summary to the main conversation.
+1. The lead agent reads `PLAN.md`.
+2. A smaller model finds the filter and permission checks.
+3. The lead agent reuses them and tests the export.
 
 ### Speaker notes
 
-Keep small, sequential tasks in one session. Extra agents use their own tokens and the parent has to brief them and check their results. [When to use subagents in Claude Code](https://code.claude.com/docs/en/sub-agents#choose-between-subagents-and-main-conversation)
+You can also hand the plan to a different implementation model. In Claude Code, a subagent runs with its own context and returns findings to the parent. Use a cheaper model for a bounded lookup. Keep judgment calls and the final check with the lead. [Claude Code subagents](https://code.claude.com/docs/en/sub-agents)
 
-## Asking for parallel subagents
+## Set the subagent model
 
-> Use two read-only subagents in parallel. Have one check the CSV diff against the plan and the other check how the user guide explains export filters. Ask both for findings with file and line references. Wait for both, then summarize.
-
-Give each subagent a clear task, its inputs, and the output you want.
-
-### Speaker notes
-
-This plain-language prompt works in harnesses that support delegation. Each agent can start with the supplied artifacts. The parent combines their findings. For concurrent edits, use separate Git worktrees. [Git worktrees](https://git-scm.com/docs/git-worktree)
-
-## What a subagent definition looks like
-
-`review-kit/agents/diff-reviewer.md`
+`.claude/agents/report-scout.md`
 
 ```markdown
 ---
-name: diff-reviewer
-description: Review report changes for regressions.
+name: report-scout
+description: Locate report filters and access checks.
+model: haiku
 tools: Read, Grep, Glob
 ---
-Review the supplied diff against the plan.
-Report findings with file and line references.
+Return the relevant functions and file:line references.
 ```
 
 ### Speaker notes
 
-This is the agent file from the plugin example. The parent supplies the diff and plan, and the reviewer can read and search the relevant files. Its own instructions and allowed tools match the narrower review task. [Claude Code subagent configuration](https://code.claude.com/docs/en/sub-agents)
+This Claude Code example explicitly selects Haiku for read-only exploration. The main session can use a larger model. Choose a model available to your account. Ask the parent to use report-scout to trace the report query before implementing the plan. [Subagent configuration and model selection](https://code.claude.com/docs/en/sub-agents)
 
-## Calling a named subagent
+## Parallel review
 
-**Example prompt in Claude Code**
-
-> @agent-review-kit:diff-reviewer Review the CSV export diff against the plan. Check filters and access rules. Return findings with file and line references.
-
-The parent agent delegates the task. The reviewer works in its own context and returns findings.
+> Run two read-only subagents in parallel. One checks the CSV diff against `PLAN.md`. The other checks the user guide against the new behavior. Combine their findings with file and line references.
 
 ### Speaker notes
 
-The example assumes the review plugin is enabled. The mention selects the reviewer for one task. The brief identifies the input, what to look for, and the expected output. The parent can use those findings to request a fix or complete the review. [Explicit subagent invocation](https://code.claude.com/docs/en/sub-agents#invoke-subagents-explicitly)
+Both reviewers need the actual change. Give them the same diff or commit. A separate worktree at HEAD cannot see uncommitted edits elsewhere. Keep short sequential work in one session, since every subagent uses its own tokens. [Claude Code delegation](https://code.claude.com/docs/en/sub-agents)
 
 ## T3 Code
 
 ![T3 Code desktop with a project and thread sidebar and an active agent session](assets/t3-code.webp)
 
-- Graphical workspace for coordinating coding agents.
-- Switch between project threads and see what each agent is doing.
-- Inspect changes alongside the conversation.
+Manage agent threads and inspect changes side by side.
 
 ### Speaker notes
 
@@ -349,75 +404,112 @@ The screenshot shows agents and threads inside one T3 Code workspace. T3 Code co
 
 ## Herdr
 
-![Herdr terminal multiplexer with a workspace sidebar and multiple panes](assets/herdr.webp)
+![Herdr terminal with the workshop source on the left and a passing test run on the right](assets/herdr.webp)
 
-- Terminal multiplexer with separate panes for running agents.
-- Switch between workspaces and see which agents need attention.
-- Keep your terminal view while several sessions continue working.
+One terminal workspace. Separate panes for code and checks.
 
 ### Speaker notes
 
-Each agent still runs in a real terminal pane. Herdr recognizes supported agents and shows their state in the workspace list. [Herdr agent tracking](https://herdr.dev/tui/docs/agents/) · [Screenshot from the Herdr showcase](https://herdr.dev/)
+This is a local Herdr terminal session running the workshop code. Start the agent in a pane and keep the tests visible alongside it. The sidebar can also show the state of supported agents. [Herdr agent tracking](https://herdr.dev/tui/docs/agents/)
 
 ## Rex
 
 ![Rex terminal workspace with a session sidebar and split panes](assets/rex.webp)
 
-- Terminal workspace built around sessions, windows, and split panes.
-- Keep long-running agent sessions available through its terminal server.
-- Open the session you need and continue in that terminal.
+Keep terminal sessions available across reconnects.
 
 ### Speaker notes
 
 Rex groups terminal sessions, while T3 Code brings agent threads and changes into a graphical view. Herdr is another terminal-first option with agent status. The agent still runs in whichever harness you started. [Rex concepts](https://www.superlogical.com/rex/docs/what-is-rex) · [Screenshot from Superlogical](https://www.superlogical.com/rex)
 
-## Reviewing an agent's changes
+## Reviewing an agent’s changes
 
-- **Scope** defines the files or behavior the agent may change.
-- **The diff** shows which lines actually changed.
-- **Verification** shows which checks ran, what passed, and what still needs review.
+| Check | Where to look |
+| --- | --- |
+| Agreed scope | Original prompt or `PLAN.md` → Scope |
+| Changed files | `git status --short` |
+| Changed lines | `git diff HEAD` |
+| Behavior | Rerun the checks from the plan |
 
 ### Speaker notes
 
-A useful handoff identifies the affected behavior and the main files. A review focuses on the actual patch, unrelated changes, and the evidence the agent provides for its claims. The diff and the agent's summary tell different parts of the story.
+Scope is what you agreed to change. In the example, exporting all pages is in scope. Changing who can see a report is outside it. Run the commands in the agent’s worktree. Inspect untracked files separately. For committed work, compare the branch with its base, for example `git diff master...HEAD`. [Git diff](https://git-scm.com/docs/git-diff) · [Git status](https://git-scm.com/docs/git-status)
 
 ## The context window
 
-The context window is the token budget for a model request. Instructions, chat history, file excerpts, and tool results all take up space.
+Instructions, history, file excerpts and tool results share a budget with the model’s response.
 
 ```text
-Example      80k / 100k tokens in context
-             ████████████████░░░░
+In use       ████████████████░░░░   80k / 100k
 ```
-
-Some of the remaining space is needed for the response.
 
 ### Speaker notes
 
 The example numbers are illustrative. A folder may be accessible even though the model only receives selected files. In Pi the footer shows context usage separately from accumulated usage. A short new message can still carry a long history into the next request. [Pi terminal usage](https://docs.pi.dev/latest/usage) · [Pi sessions and context](https://docs.pi.dev/latest/sessions)
 
-## Compaction saves room
+## Token use on the next call
 
-Compaction summarizes older turns so later requests carry less history.
+OpenAI API · History counts again when carried forward.
 
 ```text
-Example      Tokens in active context
+Existing context       80,000
+New input               + 500
+                       ──────
+Input tokens           80,500
+```
+
+Cache hits can lower the price. Output is billed separately.
+
+### Speaker notes
+
+This is one OpenAI API request with no other changes. The 80k represents active input. An empty 80k window incurs no such charge. Prior inputs count even with previous_response_id. Cached reads can be cheaper and cache writes may have a separate rate. Check usage.input_tokens and usage.input_tokens_details.cached_tokens. A task may make several model calls as tools return results. A ChatGPT subscription has its own usage rules. [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state) · [Prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching) · [Account access](https://learn.chatgpt.com/docs/auth?surface=cli)
+
+## Reuse the prompt cache
+
+Verča keeps related tasks in one session. The unchanged start of each request can be reused.
+
+```text
+80,000 cached × 0.10  +  500 new  =  8,500
+```
+
+At a 10% cache read rate, 80,500 input tokens cost as much as 8,500 uncached ones.
+
+### Speaker notes
+
+Keep shared instructions and tools stable. Append the new request while the cached prefix is still available. A hit requires a matching prefix and an existing entry. This example assumes a 10% read rate, 500 ordinary input tokens and no new cache writes. It excludes the earlier write and output. Rates and expiry vary. Check the actual cache read count in your usage report. [OpenAI prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching) · [Anthropic cache pricing](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
+
+## Compaction has a cost
+
+`/compact` reads the history and generates a summary.
+
+```text
 Before       ████████████████░░░░  80k
 After        ████░░░░░░░░░░░░░░░░  20k
 ```
 
-That is **60k fewer input tokens** in the next request in this example. Without compaction, the long context can keep contributing to input usage on later turns.
+A short follow-up can be cheaper with a cache hit. Compact when you need room.
 
 ### Speaker notes
 
-Pi supports manual `/compact` and automatic compaction. Preserve key decisions, changed files, and the next step when summarizing. Compaction frees space for future requests. The summary itself may use tokens, and actual billing depends on the provider and prompt caching. [Pi compaction](https://docs.pi.dev/latest/compaction)
+Summarizing a long thread can be expensive. Replacing older messages can also break the cached match from that point onward. Later calls may benefit from the smaller context. Keep the decisions, changed files and next check. For unrelated work, start a fresh session. [Claude Code costs](https://code.claude.com/docs/en/costs) [Pi compaction](https://docs.pi.dev/latest/compaction)
 
-## Connecting more sources
+## MCP in practice
 
-- **MCP** connects tools from other apps and services.
-- **Obsidian** gives the harness a folder of Markdown notes.
-- **Overleaf** gives it LaTeX files through a local checkout or export.
-- **Zed** puts an agent next to your editor.
+### Level · Integrations
+
+**Model Context Protocol** connects an agent to tools and data.
+
+> Use `openaiDeveloperDocs` to find where Codex looks for project skills. Cite the page, then list the skills in this checkout.
+
+### Speaker notes
+
+Use the setup in `docs/workflows.md` and check `/mcp` in Codex. The docs server supplies the discovery rule. The harness reads the files locally. [MCP introduction](https://modelcontextprotocol.io/docs/getting-started/intro) · [OpenAI Docs MCP](https://learn.chatgpt.com/learn/docs-mcp)
+
+## Working beyond code
+
+- **Obsidian** · A vault of linked Markdown notes
+- **Overleaf** · LaTeX files in a checkout or export
+- **Zed** · An agent alongside the editor
 
 ### Speaker notes
 
@@ -427,8 +519,7 @@ MCP is a connection protocol. Obsidian and Overleaf can also supply ordinary fil
 
 ![Example graph with the CSV export plan linked to notes on filter behavior, access rules, UI flow, and the release checklist](assets/project-notes-graph.webp)
 
-- Use Obsidian’s local graph to see the notes linked to a plan.
-- Ask the agent to read the plan and follow its links for context.
+Follow links from the CSV plan to past decisions.
 
 ### Speaker notes
 
@@ -436,10 +527,85 @@ Each node is a Markdown note and each line represents a link. The example uses a
 
 ## Cucklinux experience — Omarchy
 
-- **Coding workspace** · Zed and the local harness.
-- **Reference workspace** · Browser and documentation.
-- **Terminal or T3 Code** · Agent sessions, changed files, and diffs.
+- **Code** · Zed and the local harness
+- **Reference** · Browser and documentation
+- **Review** · Agent sessions, tests and diffs
 
 ### Speaker notes
 
 This is my desktop setup. Omarchy workspaces organize my windows. Each coding agent has its own project workspace and access permissions. [Omarchy workspaces](https://omarchy.org/manual/navigation/)
+
+## Verča leaves her desk
+
+### Level · Remote control
+
+1. Run `/remote-control` in the active Claude Code session.
+2. Open **Code** in the Claude mobile app and select the session.
+3. Watch the subagents work and send follow-ups.
+
+The computer stays on and Claude Code keeps running.
+
+### Speaker notes
+
+Verča leaves her computer awake and connected while the tests run. Her phone shows the same conversation and subagent progress. The checkout and tools stay on her computer. Remote Control requires an eligible account and may need organization approval. The CLI status panel can also show a QR code. [Claude Code Remote Control](https://code.claude.com/docs/en/remote-control)
+
+## Verča on the tram
+
+**Agent** · All 35 rows exported. Tests passed.
+
+> ![An upside-down tabby spilling out of a cardboard box](assets/cat-box.webp)
+> *pic: unrelated*
+
+### Speaker notes
+
+Verča started by copying code between tabs. Now she gets the test results on the tram. She finally has her CSV.
+
+## Models and context
+
+| Term | What it means |
+| --- | --- |
+| Model | Generates answers and requests tool calls |
+| Provider | Hosts the model and meters usage |
+| Harness | Supplies context and runs permitted tools |
+| Reasoning effort | How much reasoning the model should use |
+| Context window | Token budget for one request and its response |
+| Prompt cache | Reuses a matching prefix at a lower input price |
+| Compaction | Spends tokens now to shorten later requests |
+
+### Speaker notes
+
+Verča’s 80,500-token request can cost less when the cache matches. It still occupies the same space. Compaction creates room by replacing older messages with a summary. For a model comparison, keep the prompt, harness and starting commit fixed.
+
+## From rules to review
+
+| Term | How Verča uses it |
+| --- | --- |
+| AGENTS.md | Keep shared rules short and link to detailed guides |
+| Skill | Reuse a process such as TDD or code review |
+| Plugin | Package skills, agents and integrations |
+| MCP | Connect the agent to external tools and data |
+| Git worktree | Give the agent a separate checkout |
+| PLAN.md | Agree on export scope and acceptance tests |
+| Subagent | Delegate a lookup or run reviews in parallel |
+| Diff and tests | Inspect edits and verify all 35 rows export |
+
+### Speaker notes
+
+Project trust controls which settings load. Permissions and sandboxing limit actions and access. A worktree separates edits. For the review, compare the actual diff with the plan and rerun the tests. The smaller model can trace filters while the lead handles implementation.
+
+## Tool cheat sheet
+
+| Task | Tools from the workshop |
+| --- | --- |
+| Start in a browser | ChatGPT |
+| Work in a repo | Codex, Claude Code, OpenCode, Pi, Antigravity |
+| Run ongoing tasks | Hermes Agent |
+| Connect a model | ChatGPT sign-in, API key, e-INFRA CZ |
+| Compare models | Terminal-Bench, Code Arena |
+| Sync instructions | AgentSync |
+| Manage sessions | T3 Code, Herdr, Rex |
+| Follow work on mobile | Claude Code Remote Control |
+
+### Speaker notes
+
+Verča started with ChatGPT in a browser and finished by checking a local session from her phone. Zed puts the agent next to the code, Obsidian links project notes, Overleaf supplies LaTeX files and Omarchy organizes the desktop. The repository has setup guides for each harness.

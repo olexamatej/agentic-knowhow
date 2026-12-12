@@ -28,6 +28,17 @@ curl -fsS https://llm.ai.e-infra.cz/v1/models \
   -H "Authorization: Bearer ${E_INFRA_API_TOKEN}"
 ```
 
+### My e-INFRA configuration
+
+The slides show a shortened version of my OpenCode setup. These files contain just the e-INFRA provider and all five configured models. I removed the API keys. Supply your own credentials privately and check the current model IDs before using them.
+
+| Client | Example | Local file |
+| --- | --- | --- |
+| OpenCode v1 | [Provider settings](examples/opencode-v1.json) | `~/.config/opencode/opencode.json` |
+| Pi | [Model settings](examples/pi-models.json) | `~/.pi/agent/models.json` |
+
+Merge the provider with your existing configuration. The workshop uses OpenCode v2, which changed the provider schema. Use the v2 block below with that version. [OpenCode migration](https://opencode.ai/docs/migrate-v1/) · [Pi custom endpoints](https://docs.pi.dev/latest/models)
+
 ### OpenCode v2 example
 
 Add the following `providers` object to your local [`opencode.json`](../opencode.json) and retain the existing `skills` key. The service documentation uses the `coder` alias. You can substitute an exact ID from the model list.

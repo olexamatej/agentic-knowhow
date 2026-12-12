@@ -23,4 +23,10 @@ Ask Claude to read `.agents/skills/grilling/SKILL.md` and apply it to the demo p
 
 For outages, limits, or changes in behavior, see the [troubleshooting guide](../models.md#troubleshooting-claude).
 
+## Continue on a phone
+
+In an active Claude Code terminal session, run `/remote-control` and confirm the connection. In the Claude mobile app, open **Code** using the same account and select the session. Watch the tests run, follow subagent progress and send follow-up messages.
+
+Keep the computer awake, connected and running Claude Code. The files and tools stay on that machine. Remote Control requires an eligible subscription and may need organization approval. [Setup and access requirements](https://code.claude.com/docs/en/remote-control)
+
 [Back to the workshop](../../README.md)

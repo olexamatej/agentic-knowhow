@@ -1,53 +1,72 @@
 # The Slippery Slope of Vibe Coding
 
-Talking points for the [slide deck](presentation/content/index.md). Start with the limits of plain browser chat, introduce the harness, then explain how tools and plugins extend what it can do.
+## Presenter routes
+
+- **Short workshop, about 20 minutes.** Use 01–06 for the agent loop, 18–24 for instructions and skills, 26–31 for worktrees and delegation, 36–40 for review and token use, then 45–46 for remote control and the ending. Jump to `#slide-47` for the three recap tables.
+- **Full workshop.** Follow [Verča’s CSV export](presentation/content/index.md) from a browser tab to a tram ride. Follow Verča down the slide as she picks up each new capability. Select a numbered stop to jump to that level. Press **N** for speaker notes and sources. Use **F** to give screenshots more space.
+- **Optional lab.** The [Python exercise](demo/README.md) runs separately. The [CSV plan](docs/examples/PLAN.md) is a design example for a reporting app.
+
+[Build the deck](presentation/README.md) before presenting. The screenshots are embedded for offline use. For live examples, sign in privately and [prepare the documentation server](docs/workflows.md#mcp).
+
+## Slide cues
 
 | Slide | Talking point |
 | --- | --- |
-| 01 · Introduction | The progression starts with a model answering a chat message. Each later step gives it more useful context or a way to take action. |
-| 02 · Limits of browser ChatGPT | An ordinary browser chat has no automatic access to the files, branch, diff, or terminal on your PC. You choose the input and handle verification. Projects and connected tools can provide additional context. |
-| 03 · Why use a harness? | Give the agent a folder to work in. Repository code, a notes vault, or a folder of plain-text documents can all be useful inputs. |
-| 04 · Tool calls | The model can request a file by path. The harness invokes the tool and returns the contents or error, so the model can decide what to do next. |
-| 05 · Codex | OpenAI's coding agent works on a repository and can show what it changed. The screenshot shows the terminal client. |
-| 06 · Claude Code | Anthropic's coding workflow supports skills, hooks, and custom subagents. The reviewer example later uses its plugin format. |
-| 07 · OpenCode | The terminal interface lets you choose a provider and a model. Point to the selected model in the screenshot. |
-| 08 · Pi | Pi starts with a minimal core. Skills, extensions, and packages let you assemble the workflow around it. |
-| 09 · Hermes Agent | Hermes can work across permitted folders and apps on the configured machine. Memory, schedules, and messaging support ongoing tasks. A local, Docker, or SSH backend changes the environment it can reach. |
-| 10 · What each tool gives you | Recap the starting workflow for all six tools. Folder access still depends on the harness, tools, and permissions. |
-| 11 · Terminal-Bench 4.1 | The December 2026 leaderboard snapshot includes GPT-6.2 Sol, Kimi K3.1 Pro, Claude Opus 5.5, and other models. Read the harness and reasoning effort alongside each score. |
-| 12 · Code Arena React | The December 4 snapshot rates models from votes on generated React apps. Use it to talk about where taste plays a role. |
-| 13 · Picking a model | Use benchmarks for a shortlist. Try the same real task in the same harness. The final choice is mostly taste. |
-| 14 · Reasoning effort | Use GPT-6.2 Sol to explain low through max. Higher effort can use more time and tokens. Try a higher setting when the task needs deeper investigation. |
-| 15 · AGENTS.md | Keep project context and durable rules short. Link detailed Markdown guides and state what the agent must avoid. Some harnesses cap the instruction text they load. |
-| 16 · Skills | The shortened grilling skill shows how the description selects a task and the body gives the procedure. |
-| 17 · When a skill is worth it | Reuse a process you keep explaining. Matt Pocock’s grilling skill can challenge a CSV export plan by asking whether to export the current page or all matching rows. |
-| 18 · What plugins can add | A plugin can package skills, subagents, MCP servers, or hooks. Feature Dev ships specialist subagents for code exploration, design, and review. |
-| 19 · Example plugin | The sample Claude Code review-kit packages a reviewer subagent in an installable directory. |
-| 20 · Workspaces and access | Workspace means the folder the agent starts in. Project trust controls what configuration it loads. Tool permissions and sandboxing control actions and access. |
-| 21 · When to plan | Use a plan when requirements are unclear or the change spans components. A local change with a clear check can start directly. |
-| 22 · Example plan | CSV export crosses the UI, data, and access rules. Reuse existing filters, add the endpoint and UI, then verify the exported rows. |
-| 23 · Plan and build with different models | Use Astra at high effort to work out the decisions and write PLAN.md. Give Sol the plan, repo, and checks. Review the diff against the plan. |
-| 24 · When to use subagents | Delegate independent tasks, specialist reviews, or large investigations. Keep short sequential work in one session. |
-| 25 · Asking for parallel subagents | The prompt explicitly asks for two agents, each with a read-only task and a reporting format. The parent waits and summarizes both results. |
-| 26 · Subagent definition | The review-kit agent defines its role and read/search tools in Markdown. The parent supplies the diff and approved plan. |
-| 27 · Calling a named subagent | An explicit Claude Code mention delegates the CSV review. The prompt specifies the input, what to check, and how to report findings. |
-| 28 · T3 Code | Show the graphical project and thread list. T3 Code coordinates the connected agents and displays their conversations and changes. |
-| 29 · Herdr | Each agent has a terminal pane. The multiplexer groups panes and tracks the status of supported agents. |
-| 30 · Rex | Show a terminal workspace with multiple sessions and split panes. The terminal server keeps sessions available. |
-| 31 · Reviewing changes | Inspect the actual diff and the checks that ran. A concise summary helps navigate the work while the diff shows scope and behavior changes. |
-| 32 · Context window | Show the illustrative 80k of 100k in use. Available files and what fits in a model request are separate. |
-| 33 · Compaction | The example drops from 80k to 20k in active context. That is 60k fewer input tokens in the next request if other input stays the same. A long uncompacted history can contribute to usage repeatedly. |
-| 34 · Integrations | MCP supplies remote or local tools. Obsidian and Overleaf can provide files. Zed puts an agent alongside the editor. |
-| 35 · Knowledge graph | Show how Obsidian’s local graph connects a plan to its decisions. The agent can follow the same links in the Markdown files. |
-| 36 · Omarchy | Desktop workspaces organize the windows I use. The project workspace gives each agent a place to work. |
+| 01 · Introduction | Verča wants a CSV of all 35 matching rows, split across two pages. |
+| 02 · Browser chat | She pastes code into ChatGPT, applies the suggestion and gets only the 20 visible rows. |
+| 03 · Model, provider, harness | The model proposes actions. The provider serves it. The harness executes permitted tools. |
+| 04 · First harness | The agent can now write and run a test for all 35 rows, change the code and rerun it. |
+| 05 · Codex | Point out the terminal session inside a local checkout. |
+| 06 · Claude Code | Introduce the client used for the later subagent example. |
+| 07 · OpenCode | Point out the provider and model selector. |
+| 08 · Pi | Show the footer and mention extensions and reusable skills. |
+| 09 · Hermes | Explain how the selected backend and accounts affect access across folders and apps. |
+| 10 · Antigravity CLI | Show the mapping from a project skill to a slash command in [agy](docs/harnesses/agy.md). |
+| 11 · ChatGPT account | [Sign-in paths](docs/providers.md) differ across clients. API billing is separate. |
+| 12 · MetaCentrum | Show the [service monitor](https://llm.ai.e-infra.cz/status/), queue lengths and uptime. Use the API model list for exact IDs. |
+| 13 · My OpenCode config | One model fits on screen. Show the key-free [OpenCode v1](docs/examples/opencode-v1.json) and [Pi](docs/examples/pi-models.json) files. The [v2 setup](docs/providers.md#opencode-v2-example) uses another schema. |
+| 14 · Terminal-Bench 4.1 | The [December 12 snapshot](presentation/content/assets/benchmark-terminal-bench-4-1.webp) includes GPT-6.3 Astra in Codex. Compare the tied Opus and Fable runs on cost and token use. |
+| 15 · Code Arena React | Human votes reflect functionality, usability and design preferences. |
+| 16 · Second model | Verča compares two runs at the same commit using the [comparison sheet](demo/README.md#compare). |
+| 17 · Effort | Separate the requested effort from a visible thinking summary. |
+| 18 · Personal and project rules | Personal files hold preferences. Show how [CLAUDE.md](CLAUDE.md) imports [AGENTS.md](AGENTS.md) in this repo. |
+| 19 · Keep AGENTS.md short | A 5k-token guide takes up 5% of a 100k context window even on a cache hit. |
+| 20 · What belongs in AGENTS.md | Show the [workshop rules](AGENTS.md), the allowed edit area, the dependency constraint and the exact test command. |
+| 21 · Conditional reading | In the root file, give a trigger and a path. A slide edit calls for [the presentation guide](presentation/README.md). Provider configuration calls for [the provider guide](docs/providers.md). |
+| 22 · AgentSync | Point out the template, machine selector and the personal file paths in the [AgentSync](https://agentsync.krejzac.cz/) screenshot. |
+| 23 · Skills | Compare a design interview, test-driven development and a repeated review process. |
+| 24 · Project review | Supply the starter revision. Skip unchanged boilerplate and review edits even inside template files. Require evidence in a consistent format. |
+| 25 · Plugins | A team can package the review workflow and its tools together. |
+| 26 · Workspaces | Distinguish the starting folder, project trust, tool permissions and sandbox limits. |
+| 27 · Worktrees | Point out the two branches at the same commit. Open the new folder in the harness. A worktree alone does not restrict file access. |
+| 28 · Planning | A local fix can start with a test. An export spanning several components needs decisions about rows and permissions. |
+| 29 · PLAN.md | Show [the plan](docs/examples/PLAN.md). Its Scope section defines the intended behavior. The tasks supply checks. |
+| 30 · Delegation | Hand off a lookup from the plan. Keep the final implementation and verification with the lead. |
+| 31 · Subagent model | In [Claude Code](https://code.claude.com/docs/en/sub-agents), assign Haiku to the read-only report scout. The parent can run a different model. |
+| 32 · Parallel review | Supply the same diff to both reviewers and combine their findings. |
+| 33 · T3 Code | Show project threads, the conversation and the review area. |
+| 34 · Herdr | The terminal shows workshop code on the left and the test result on the right. |
+| 35 · Rex | Show persistent sessions and panes. |
+| 36 · Review | Find scope in the prompt or plan. Inspect status and diff in the correct worktree, then rerun the checks. |
+| 37 · Context window | Distinguish capacity from the tokens currently in use. |
+| 38 · Next call | If 80,000 tokens carry over and 500 are added, the request has 80,500 input tokens. Price depends on cache usage and the model. A task may require several calls. |
+| 39 · Cache reuse | Follow up before the cache expires. The example uses a 10% read rate. The 8,500 figure expresses relative input cost, while the context still contains 80,500 tokens. |
+| 40 · Compaction | Summarizing a large history uses tokens and may change which parts hit the cache. The shorter history can save input on later turns. |
+| 41 · MCP | The docs server supplies a lookup rule. The local checkout supplies the actual skill list. |
+| 42 · Other sources | Obsidian and Overleaf can supply local files. Zed hosts the editing session. |
+| 43 · Knowledge graph | Follow the CSV plan’s links to decisions about access and filters. |
+| 44 · Omarchy | Desktop workspaces organize windows. The agent works in a project folder with its own access rules. |
+| 45 · Remote Control | Verča leaves Claude Code running on her computer and follows the same session in the [mobile app](docs/harnesses/claude-code.md#continue-on-a-phone). |
+| 46 · Verča on the tram | Her first attempt exported 20 rows. She gets the result for all 35 on her phone. |
+| 47 · Models and context | Distinguish the model, provider and harness. Cache hits reduce cost while compaction frees context. |
+| 48 · From rules to review | Trace the export from repo instructions to a separate checkout, delegated work and verified results. |
+| 49 · Tool cheat sheet | Match the tools to their jobs, from browser chat to remote control. |
 
 ## References
 
-- [Models and reasoning](docs/models.md) · [ChatGPT file uploads](https://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt) · [ChatGPT Projects](https://help.openai.com/en/articles/10169521-projects-in-chatgpt)
-- [Terminal-Bench 4.1 leaderboard](https://www.tbench.ai/?efforts=all&version=4.1) · [Code Arena React leaderboard](https://arena.ai/leaderboard/code/webdev/react)
-- [Harnesses and instructions](docs/agents.md) · [Project trust in Pi](https://docs.pi.dev/latest/security) · [Docker bind mounts](https://docs.docker.com/engine/storage/bind-mounts/)
-- [AGENTS.md format](https://agents.md/) · [Codex instruction discovery](https://learn.chatgpt.com/docs/agent-configuration/agents-md#how-codex-discovers-guidance)
-- [Grilling skill](.agents/skills/grilling/SKILL.md) · [Skill catalog](docs/skills.md) · [Agent Skills specification](https://agentskills.io/specification)
-- [MCP and multi-agent workflows](docs/workflows.md) · [Claude Code subagents](https://code.claude.com/docs/en/sub-agents) · [Pi compaction](https://docs.pi.dev/latest/compaction)
-- [Feature Dev plugin](https://claude.com/plugins/feature-dev) · [Obsidian Graph view](https://obsidian.md/help/plugins/graph)
-- [Omarchy workspaces](https://omarchy.org/manual/navigation/) · [Zed external agents](https://zed.dev/docs/ai/external-agents)
+- [Claude Code Remote Control](https://code.claude.com/docs/en/remote-control) · [Claude Code costs](https://code.claude.com/docs/en/costs) · [Cache read and write rates](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
+- [Models and reasoning](docs/models.md) · [Terminal-Bench 4.1](https://www.tbench.ai/?efforts=all&version=4.1) · [Code Arena React](https://arena.ai/leaderboard/code/webdev/react)
+- [Harnesses and instructions](docs/agents.md) · [Codex instruction discovery](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [Claude Code memory](https://code.claude.com/docs/en/memory)
+- [Skill catalog](docs/skills.md) · [Agent Skills specification](https://agentskills.io/specification) · [MCP and multi-agent workflows](docs/workflows.md)
+- [Git worktrees](https://git-scm.com/docs/git-worktree) · [Conversation state](https://developers.openai.com/api/docs/guides/conversation-state) · [Prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching) · [Pi compaction](https://docs.pi.dev/latest/compaction)
+- [Obsidian Graph view](https://obsidian.md/help/plugins/graph) · [Omarchy workspaces](https://omarchy.org/manual/navigation/) · [Zed external agents](https://zed.dev/docs/ai/external-agents)

@@ -1,0 +1,55 @@
+{
+  "providers": {
+    "einfra": {
+      "name": "e-INFRA CZ",
+      "baseUrl": "https://llm.ai.e-infra.cz/v1",
+      "api": "openai-completions",
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": false
+      },
+      "models": [
+        {
+          "id": "kimi-k3",
+          "name": "Kimi K3",
+          "input": [
+            "text"
+          ],
+          "reasoning": true
+        },
+        {
+          "id": "glm-5.3",
+          "name": "GLM 5.3",
+          "input": [
+            "text"
+          ],
+          "reasoning": false
+        },
+        {
+          "id": "deepseek-v4.1-flash",
+          "name": "DeepSeek V4.1 Flash",
+          "input": [
+            "text"
+          ],
+          "reasoning": false
+        },
+        {
+          "id": "qwen3.8-27b",
+          "name": "Qwen 3.8 27B",
+          "input": [
+            "text"
+          ],
+          "reasoning": false
+        },
+        {
+          "id": "qwen3.8-flash-next",
+          "name": "Qwen 3.8 FlashNext",
+          "input": [
+            "text"
+          ],
+          "reasoning": false
+        }
+      ]
+    }
+  }
+}
